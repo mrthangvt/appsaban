@@ -105,6 +105,7 @@ h1{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);margin:0;font-
 <script type="module">
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {Sky} from 'three/addons/objects/Sky.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
@@ -128,17 +129,21 @@ const P=[
  {n:'Ninh Thuận',a0:170,a1:210,sc:'1:110',k:110,h:.87,top:1.5,face:'Biển Đông',img:'pc-ninh-thuan.jpg',
   pts:['Khối đế 0,29 m (5 tầng), chung 2 tháp','Đường 16/4 hướng ra biển, chỉ hướng bãi Bình Sơn (3,4 km)','Hai đường Đoàn Thị Điểm và Hồ Xuân Hương hai bên khu đất','Hướng Tháp Chàm 5,8 km']}];
 const stage=document.getElementById('stage'),$=id=>document.getElementById(id);
+const LOWQ=matchMedia('(pointer:coarse)').matches||Math.min(innerWidth,innerHeight)<700||location.search.includes('nhe');/* dien thoai: bong 2048, MSAA 2 */
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setClearColor(0,0);
 stage.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
-const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
+const SUND=new THREE.Vector3(-6.5,5.6,4.5).normalize();/* huong nang: cao ~35 do */
+const pm=new THREE.PMREMGenerator(renderer);{const es=new THREE.Scene(),sky=new Sky();sky.scale.setScalar(40);Object.assign(sky.material.uniforms,{});const u=sky.material.uniforms;u.turbidity.value=4;u.rayleigh.value=1.6;u.mieCoefficient.value=.004;u.mieDirectionalG.value=.85;u.sunPosition.value.copy(SUND);es.add(sky);
+ const gd=new THREE.Mesh(new THREE.CircleGeometry(30,48),new THREE.MeshBasicMaterial({color:0x3b3a36}));gd.rotation.x=-Math.PI/2;gd.position.y=-.4;es.add(gd);
+ scene.environment=pm.fromScene(es,.02,.1,100).texture}
 const cam=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.05,100);
-scene.add(new THREE.HemisphereLight(0xe6efff,0x4a3e32,.5));{const f=new THREE.DirectionalLight(0xc9d8ff,.35);f.position.set(6,5,-6);scene.add(f)}
-const sun=new THREE.DirectionalLight(0xfff0d8,3.1);sun.position.set(-6.5,7,4.5);sun.castShadow=true;
-sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-4.6,right:4.6,top:4.6,bottom:-4.6,near:1,far:25});sun.shadow.bias=-.0004;sun.shadow.normalBias=.01;sun.shadow.camera.updateProjectionMatrix();scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xdfe9ff,0x3a3128,.22));{const f=new THREE.DirectionalLight(0xbcd2ff,.55);f.position.set(6,4,-6);scene.add(f)}
+const sun=new THREE.DirectionalLight(0xffe7c4,3.6);sun.position.copy(SUND).multiplyScalar(10);sun.castShadow=true;scene.add(sun.target);
+sun.shadow.mapSize.set(LOWQ?2048:4096,LOWQ?2048:4096);Object.assign(sun.shadow.camera,{left:-4.6,right:4.6,top:4.6,bottom:-4.6,near:1,far:25});sun.shadow.bias=-.0004;sun.shadow.normalBias=.01;sun.shadow.camera.updateProjectionMatrix();scene.add(sun);
 const hr=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const glow=(c,i)=>new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),toneMapped:false});
@@ -692,11 +697,15 @@ const up=e=>{ptrs.delete(e.pointerId);stage.classList.remove('drag');if(moved<6&
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 stage.addEventListener('wheel',e=>{e.preventDefault();dist=THREE.MathUtils.clamp(dist*(1+e.deltaY*.001),DMIN,26)},{passive:false});
 // ---- hậu kỳ
-const comp=new EffectComposer(renderer);comp.addPass(new RenderPass(scene,cam));
+const comp=new EffectComposer(renderer,new THREE.WebGLRenderTarget(innerWidth*renderer.getPixelRatio(),innerHeight*renderer.getPixelRatio(),{type:THREE.HalfFloatType,samples:LOWQ?2:4}));comp.addPass(new RenderPass(scene,cam));
 if(false){const sao=new SAOPass(scene,cam);Object.assign(sao.params,{saoBias:.5,saoIntensity:.012,saoScale:3,saoKernelRadius:28,saoMinResolution:0,saoBlur:true,saoBlurRadius:6,saoBlurStdDev:4,saoBlurDepthCutoff:.01});comp.addPass(sao)}
 // lọc điểm ảnh NaN/quá sáng trước bloom để không lan vùng đen
 comp.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);bvec4 n=isnan(c);if(any(n)||any(isinf(c)))c=vec4(0.,0.,0.,1.);gl_FragColor=min(c,vec4(16.));}'}));
-if(!location.search.includes('nobloom'))comp.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.4,.4,1.0));comp.addPass(new OutputPass());
+if(!location.search.includes('nobloom'))comp.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.35,.35,1.35));comp.addPass(new OutputPass());
+/* chinh mau cuoi: duong cong tuong phan, bao hoa nhe, toi goc */
+const GRADE=new ShaderPass({uniforms:{tDiffuse:{value:null},con:{value:1.08},sat:{value:1.05},vig:{value:.22}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform sampler2D tDiffuse;uniform float con,sat,vig;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);vec3 x=c.rgb;float l=dot(x,vec3(.2126,.7152,.0722));x=mix(vec3(l),x,sat);x=clamp((x-.5)*con+.5,0.,1.);x=mix(x,x*x*(3.-2.*x),.25);vec2 d=vUv-.5;x*=1.-vig*dot(d,d)*1.6;gl_FragColor=vec4(x,c.a);}'});
+if(!location.search.includes('nograde'))comp.addPass(GRADE);
 const fit=()=>{const w=innerWidth,h=innerHeight;renderer.setSize(w,h);comp.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?60:38;cam.updateProjectionMatrix()};
 const ro=new ResizeObserver(fit);ro.observe(document.body);fit();
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -718,6 +727,8 @@ function frame(){const dt=Math.min(clk.getDelta(),.05),t=clk.elapsedTime;
   v.project(cam);v2.project(cam);const x1=(v.x+1)/2*innerWidth,y1=(1-v.y)/2*innerHeight,x2=(v2.x+1)/2*innerWidth,y2=(1-v2.y)/2*innerHeight;
   s.tag.style.left=x2+'px';s.tag.style.top=(y2-4)+'px';
   s.stem.setAttribute('x1',x1);s.stem.setAttribute('y1',y1);s.stem.setAttribute('x2',x2);s.stem.setAttribute('y2',y2);s.dot.setAttribute('cx',x1);s.dot.setAttribute('cy',y1)}
+ {const hs=THREE.MathUtils.clamp(curDist*.7,1.4,4.6),tx=LK[0],tz=LK[1],tex=2*hs/sun.shadow.mapSize.x;const sx=Math.round(tx/tex)*tex,sz=Math.round(tz/tex)*tex;
+  sun.target.position.set(sx,0,sz);sun.position.set(sx+SUND.x*10,SUND.y*10,sz+SUND.z*10);const sc=sun.shadow.camera;if(Math.abs(sc.right-hs)>1e-4){sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix()}}
  comp.render();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 window.__sb={select,view:(p,d,a)=>{setAuto(false);pol=curPol=p;dist=curDist=d;tableAng=a;angVel=0},ready:()=>pend<=0,look:v=>{LK=v},pick:(x,y)=>{const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2(x,y),cam);return r.intersectObjects(scene.children,true).slice(0,3).map(h=>[h.object.type,h.object.geometry&&h.object.geometry.type,h.distance.toFixed(2),(h.object.material&&[].concat(h.object.material)[0].type)])}};
