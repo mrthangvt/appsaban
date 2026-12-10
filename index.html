@@ -443,12 +443,12 @@ function namaSign(p){const P=p.poly,n=P.length;let cx=0,cz=0;for(const q of P){c
  for(const[L,a,b]of E.slice(0,2)){const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;let nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;if(nx*(mx-cx)+nz*(mz-cz)<0){nx=-nx;nz=-nz}
   const w=Math.min(.38,L*.5),m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*138/1361),mt);m.position.set(mx+nx*.003,p.h*.66,mz+nz*.003);m.rotation.y=Math.atan2(nx,nz);sectors[p.s].g.add(m)}}
 function textSign(p){const P=p.poly,n=P.length;let cx=0,cz=0;for(const q of P){cx+=q[0]/n;cz+=q[1]/n}
- const E=[];for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];E.push([Math.hypot(b[0]-a[0],b[1]-a[1]),a,b])}E.sort((u,v)=>v[0]-u[0]);
+ const E=[];for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];E.push([Math.hypot(b[0]-a[0],b[1]-a[1]),a,b])}const E0=E.slice();E.sort((u,v)=>v[0]-u[0]);
  const c=cv(2048,256),g=c.getContext('2d');g.font='bold 190px "Be Vietnam Pro",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
  g.lineJoin='round';g.lineWidth=16;g.strokeStyle='rgba(18,42,80,.85)';g.strokeText(p.sign,1024,134);g.shadowColor='rgba(190,225,255,.9)';g.shadowBlur=18;g.fillStyle='#ffffff';g.fillText(p.sign,1024,134);
  const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;
  const mt=regM(p.s,new THREE.MeshStandardMaterial({map:tx,transparent:true,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.8,roughness:.4,depthWrite:false}));
- for(const[L,a,b]of E.slice(0,2)){const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;let nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;if(nx*(mx-cx)+nz*(mz-cz)<0){nx=-nx;nz=-nz}
+ for(const[L,a,b]of(p.signE?p.signE.map(i=>E0[i]):E.slice(0,2))){const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;let nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;if(nx*(mx-cx)+nz*(mz-cz)<0){nx=-nx;nz=-nz}
   const w=Math.min(.85,L*.62),m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/8),mt);m.position.set(mx+nx*.004,p.h*.8,mz+nz*.004);m.rotation.y=Math.atan2(nx,nz);sectors[p.s].g.add(m)}}
 function deckOf(p){if(!p.deck)return;const h=p.h,DC=p.style==='an'?{d:[0x8d8c88,.8,0],s:[0xd2cbbd,.85,0],g:[0x5f8f45,.9,0],w:[0x2f9fd0,.1,.1],p:[0x9a6a45,.7,0],b:[0x2c2b2a,.35,.2]}:{g:[0x6f9a4e,.9,0],w:[0x2fa6b8,.15,.1],p:[0xd9d2c4,.8,0],b:[0x2c2b2a,.35,.2]};
  const gm=regM(p.s,new THREE.MeshStandardMaterial({color:0x5d6a72,roughness:.15,metalness:.4})),fr=regM(p.s,new THREE.MeshStandardMaterial({color:0xc48a74,roughness:.5,metalness:.3}));
