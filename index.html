@@ -774,6 +774,14 @@ if(NTS){const gn=new GLTFLoader();gn.setMeshoptDecoder(MeshoptDecoder);
    if(mt.map){mt.map.anisotropy=8}regM(4,mt)});
   for(const[pa,c] of ADD)pa.add(c);
   sectors[4].g.add(o)},e=>console.error(e))}).catch(e=>console.error(e))}
+/* 11/12: Costamigo - toa condotel dung tu file SketchUp (ty le ~1:123, khop duong ven bien + dai lo) */
+const CSX={x:2.05487,z:0.78323,r:4.917744,s:0.00814035};
+{const gc=new GLTFLoader();gc.setMeshoptDecoder(MeshoptDecoder);
+ fetch('cs-skp.json').then(r=>r.json()).then(j=>{const b=atob(j.glb),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);gc.parse(a.buffer,'',g=>{
+  const o=g.scene;o.position.set(CSX.x,0,CSX.z);o.rotation.y=CSX.r;o.scale.setScalar(CSX.s);
+  o.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;const mt=m.material;
+   if(mt.name.startsWith('glass_')){mt.color.setHex(0x7fa6b5);mt.metalness=.5;mt.roughness=.08;mt.envMapIntensity=1.4;mt.userData.envT=1}else{mt.roughness=.7}
+   regM(0,mt)});sectors[0].g.add(o)},e=>console.error(e))}).catch(e=>console.error(e))}
 fetch('toa-nha.json').then(r=>r.json()).then(buildAll).catch(e=>{console.error(e);loaded('toà nhà')});
 // ---- nền dựng khối: cỏ, sân lát nổi khối theo mặt bằng (nen.json), đường + mặt nước + cát ở lớp nền
 function tileTex(draw,rep){const c=cv(256,256),g=c.getContext('2d');draw(g);const t=ctex(c);t.repeat.set(rep,rep);return t}
