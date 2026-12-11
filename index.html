@@ -479,9 +479,9 @@ function paintPodium(st,floors){const W=512,fh=64,H=floors*fh,c=cv(W,H),g=c.getC
   g.fillStyle='#f6f3ec';g.fillRect(0,0,W,H);
   for(let f=0;f<floors;f++){const y=Y(f);
    if(f===0){R_('#f3d9a8','#caa06a',40,y+14,W-80,fh-14);g.fillStyle='rgba(90,60,30,.35)';for(let x=40;x<W-40;x+=54)g.fillRect(x,y+14,3,fh-14);R_('#4b5560','#2f363d',30,y+4,W-60,10);continue}
-   if(f===floors-1){R_('#6d8093','#46586a',120,y+12,W-240,fh-16);g.fillStyle='#ece7dc';g.fillRect(0,y+fh-12,W,4);g.fillStyle='rgba(60,70,80,.7)';for(let x=6;x<W;x+=14)g.fillRect(x,y+fh-24,2,12);g.fillRect(0,y+fh-26,W,2);continue}
-   R_('#8fa4b8','#4f6478',56,y+8,W-112,fh-18);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(56,y+8,(W-112)*.3,fh-18);
-   g.fillStyle='#efeae0';g.fillRect(W/2-3,y+8,6,fh-18);g.fillStyle='rgba(40,45,52,.8)';g.fillRect(46,y+fh-22,W-92,2);for(let x=50;x<W-46;x+=12)g.fillRect(x,y+fh-22,1.5,12);
+   if(f===floors-1){R_('#e6c98a','#a77f3e',120,y+12,W-240,fh-16);g.fillStyle='#ece7dc';g.fillRect(0,y+fh-12,W,4);g.fillStyle='rgba(150,112,62,.85)';for(let x=6;x<W;x+=14)g.fillRect(x,y+fh-24,2,12);g.fillRect(0,y+fh-26,W,2);continue}
+   R_('#efd79c','#ad8644',56,y+8,W-112,fh-18);g.fillStyle='rgba(255,250,225,.3)';g.fillRect(56,y+8,(W-112)*.3,fh-18);/* 11/12 concept PR rev7: kinh champagne gold, lan can khung dong */
+   g.fillStyle='#9a7447';g.fillRect(W/2-3,y+8,6,fh-18);g.fillStyle='rgba(150,112,62,.85)';g.fillRect(46,y+fh-22,W-92,2);for(let x=50;x<W-46;x+=12)g.fillRect(x,y+fh-22,1.5,12);
    g.fillStyle='#e6dfd2';g.fillRect(0,y+fh-8,W,8)}
   R_('#ffffff','#e4ddd0',0,0,34,H);R_('#ffffff','#e4ddd0',W-34,0,34,H);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(34,0,2,H);g.fillRect(W-36,0,2,H);g.fillStyle='#ffffff';g.fillRect(0,0,W,5);
  }else if(st==='td'){// Tam Da Complex khoi de (anh 09/12): kinh xanh ngoc toi, lam ngang dam tung san nho ra, do doc manh, tang tret sanh kinh toi
@@ -748,7 +748,12 @@ function buildAll(B){
 if(NTS){const gn=new GLTFLoader();gn.setMeshoptDecoder(MeshoptDecoder);
  fetch('nt-skp.json').then(r=>r.json()).then(j=>{const b=atob(j.glb),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);gn.parse(a.buffer,'',g=>{
   const o=g.scene;o.position.set(NTX.cx,0,NTX.cz);o.rotation.y=NTX.r;o.scale.setScalar(NTX.s);
-  o.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;const mt=m.material;if(mt.map){mt.map.anisotropy=8}regM(4,mt)});
+  /* 11/12 vat lieu theo concept Phan Rang rev7: tuong trang son gai, kinh champagne gold, khung vien kim loai dong, da tu nhien kem */
+  const NM={'__auto_3':{c:0xf7f3ea,r:.82,m:0},'Translucent_Glass_Gray':{c:0xf3dca6,r:.1,m:.85,e:0xb98d45,ei:.45},'Color_M07':{c:0xead2a0,r:.24,m:.7,e:0x8a6a35,ei:.35},
+   'Color_M05':{c:0x8e6c45,r:.35,m:.8},'Color_C04':{c:0xe9dfcc,r:.55,m:0},'Color_B01':{c:0xd4af6a,r:.25,m:.9},'Water_Pool_Light':{c:0x55c3dc,r:.06,m:.1,e:0x0b4f66,ei:.35},'Grass_Dark_Green':{c:0x6f9a4e,r:.9,m:0}};
+  o.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;const mt=m.material,q=NM[mt.name];
+   if(q){mt.color.setHex(q.c);mt.roughness=q.r;mt.metalness=q.m;if(q.e){mt.emissive.setHex(q.e);mt.emissiveIntensity=q.ei}mt.envMapIntensity=1.25}
+   if(mt.map){mt.map.anisotropy=8}regM(4,mt)});
   sectors[4].g.add(o)},e=>console.error(e))}).catch(e=>console.error(e))}
 fetch('toa-nha.json').then(r=>r.json()).then(buildAll).catch(e=>{console.error(e);loaded('toà nhà')});
 // ---- nền dựng khối: cỏ, sân lát nổi khối theo mặt bằng (nen.json), đường + mặt nước + cát ở lớp nền
