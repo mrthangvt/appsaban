@@ -751,7 +751,19 @@ if(NTS){const gn=new GLTFLoader();gn.setMeshoptDecoder(MeshoptDecoder);
   /* 11/12 vat lieu theo concept Phan Rang rev7: tuong trang son gai, kinh champagne gold, khung vien kim loai dong, da tu nhien kem */
   const NM={'__auto_3':{c:0xf7f3ea,r:.82,m:0},'Translucent_Glass_Gray':{c:0xf3dca6,r:.1,m:.85,e:0xb98d45,ei:.45},'Color_M07':{c:0xead2a0,r:.24,m:.7,e:0x8a6a35,ei:.35},
    'Color_M05':{c:0x8e6c45,r:.35,m:.8},'Color_C04':{c:0xe9dfcc,r:.55,m:0},'Color_B01':{c:0xd4af6a,r:.25,m:.9},'Water_Pool_Light':{c:0x55c3dc,r:.06,m:.1,e:0x0b4f66,ei:.35},'Grass_Dark_Green':{c:0x6f9a4e,r:.9,m:0}};
-  o.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;const mt=m.material,q=NM[mt.name];
+  /* 11/12: kinh vang guong nhu ban cu (anh Thang): texture vang co vet phan chieu sang-toi, clearcoat, phat sang am */
+  const GG=(()=>{const W=512,H=1024,c=cv(W,H),g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#ffe8a8');gr.addColorStop(.35,'#ecbd5a');gr.addColorStop(.7,'#c48a32');gr.addColorStop(1,'#7c4f1a');g.fillStyle=gr;g.fillRect(0,0,W,H);
+   for(let i=0;i<14;i++){const x=hr(i*5.1)*W,w=20+hr(i*2.7)*90,lt=hr(i*9.3)>.45,q=g.createLinearGradient(x,0,x+w,0);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(.5,lt?'rgba(255,250,225,.55)':'rgba(70,40,10,.38)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x,0,w,H)}
+   for(let i=0;i<9;i++){const x=hr(i*3.9+1)*W,y=H*(.55+hr(i*1.3)*.25),r=40+hr(i*7.7)*70;g.fillStyle='rgba(60,40,12,.28)';g.beginPath();g.ellipse(x,y,r,r*.7,0,0,6.3);g.fill();g.fillRect(x-4,y,8,H-y)}
+   g.fillStyle='rgba(80,55,22,.55)';for(let k=1;k<6;k++)g.fillRect(0,k*H/6-3,W,6);for(let x=0;x<W;x+=64)g.fillRect(x,0,3,H);
+   const t=ctex(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();
+  const gold=regM(4,new THREE.MeshPhysicalMaterial({map:GG,color:0xffffff,metalness:.3,roughness:.12,clearcoat:1,clearcoatRoughness:.03,emissive:0xffffff,emissiveMap:GG,emissiveIntensity:.26,flatShading:true,side:THREE.DoubleSide}));gold.envMapIntensity=1.6;gold.userData.envT=1;
+  const uvGold=(geo,M)=>{const G=geo.index?geo.toNonIndexed():geo,p=G.attributes.position,n=p.count,uv=new Float32Array(n*2),A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3(),N=new THREE.Vector3();
+   for(let i=0;i<n;i+=3){A.fromBufferAttribute(p,i).applyMatrix4(M);B.fromBufferAttribute(p,i+1).applyMatrix4(M);C.fromBufferAttribute(p,i+2).applyMatrix4(M);N.subVectors(B,A).cross(C.clone().sub(A));const sx=Math.abs(N.x)>Math.abs(N.z),cy=(A.y+B.y+C.y)/3;
+    for(let j=0;j<3;j++){const V=j?j===1?B:C:A;uv[(i+j)*2]=(sx?V.z:V.x)/34;uv[(i+j)*2+1]=cy<22.85?V.y/22.85:(V.y-22.85)/20}}
+   G.setAttribute('uv',new THREE.BufferAttribute(uv,2));return G};
+  o.updateMatrixWorld(true);const OI=o.matrixWorld.clone().invert();
+  o.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;if(m.material.name==='Translucent_Glass_Gray'||m.material.name==='Color_M07'){m.geometry=uvGold(m.geometry,OI.clone().multiply(m.matrixWorld));m.material=gold;return}const mt=m.material,q=NM[mt.name];
    if(q){mt.color.setHex(q.c);mt.roughness=q.r;mt.metalness=q.m;if(q.e){mt.emissive.setHex(q.e);mt.emissiveIntensity=q.ei}mt.envMapIntensity=1.25}
    if(mt.map){mt.map.anisotropy=8}regM(4,mt)});
   sectors[4].g.add(o)},e=>console.error(e))}).catch(e=>console.error(e))}
