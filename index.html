@@ -477,10 +477,12 @@ function paintPodium(st,floors){const W=512,fh=64,H=floors*fh,c=cv(W,H),g=c.getC
   g.fillStyle='#e9e5dc';g.fillRect(0,0,W,6);
  }else if(st==='sh'){// shophouse Phan Rang: 1 lo / 1 lan lap - khung trang, tang tret kinh shop + mai che, tang tren cua kinh lon + lan can, tang thuong lui
   g.fillStyle='#f6f3ec';g.fillRect(0,0,W,H);
+  const GS=(x,y,w,h,sd)=>{g.save();g.beginPath();g.rect(x,y,w,h);g.clip();const q=g.createLinearGradient(x,y,x,y+h);q.addColorStop(0,'rgba(255,246,214,.55)');q.addColorStop(.5,'rgba(0,0,0,0)');q.addColorStop(1,'rgba(70,40,10,.45)');g.fillStyle=q;g.fillRect(x,y,w,h);
+   for(let i=0;i<5;i++){const sx=x+hr(sd+i*3.7)*w,sw=10+hr(sd+i*1.9)*40,lt=hr(sd+i*5.3)>.4,z=g.createLinearGradient(sx,0,sx+sw,0);z.addColorStop(0,'rgba(0,0,0,0)');z.addColorStop(.5,lt?'rgba(255,252,232,.8)':'rgba(55,28,6,.62)');z.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=z;g.beginPath();g.moveTo(sx,y);g.lineTo(sx+sw,y);g.lineTo(sx+sw-h*.5,y+h);g.lineTo(sx-h*.5,y+h);g.fill()}g.restore()};/* 11/12 tuong phan anh sang kinh vang */
   for(let f=0;f<floors;f++){const y=Y(f);
    if(f===0){R_('#f3d9a8','#caa06a',40,y+14,W-80,fh-14);g.fillStyle='rgba(90,60,30,.35)';for(let x=40;x<W-40;x+=54)g.fillRect(x,y+14,3,fh-14);R_('#4b5560','#2f363d',30,y+4,W-60,10);continue}
-   if(f===floors-1){R_('#e6c98a','#a77f3e',120,y+12,W-240,fh-16);g.fillStyle='#ece7dc';g.fillRect(0,y+fh-12,W,4);g.fillStyle='rgba(150,112,62,.85)';for(let x=6;x<W;x+=14)g.fillRect(x,y+fh-24,2,12);g.fillRect(0,y+fh-26,W,2);continue}
-   R_('#efd79c','#ad8644',56,y+8,W-112,fh-18);g.fillStyle='rgba(255,250,225,.3)';g.fillRect(56,y+8,(W-112)*.3,fh-18);/* 11/12 concept PR rev7: kinh champagne gold, lan can khung dong */
+   if(f===floors-1){R_('#e8c47c','#946a2e',120,y+12,W-240,fh-16);GS(120,y+12,W-240,fh-16,f*13);g.fillStyle='#ece7dc';g.fillRect(0,y+fh-12,W,4);g.fillStyle='rgba(150,112,62,.85)';for(let x=6;x<W;x+=14)g.fillRect(x,y+fh-24,2,12);g.fillRect(0,y+fh-26,W,2);continue}
+   R_('#ecc679','#966a2c',56,y+8,W-112,fh-18);GS(56,y+8,W-112,fh-18,f*7+1);/* 11/12 concept PR rev7: kinh champagne gold, lan can khung dong */
    g.fillStyle='#9a7447';g.fillRect(W/2-3,y+8,6,fh-18);g.fillStyle='rgba(150,112,62,.85)';g.fillRect(46,y+fh-22,W-92,2);for(let x=50;x<W-46;x+=12)g.fillRect(x,y+fh-22,1.5,12);
    g.fillStyle='#e6dfd2';g.fillRect(0,y+fh-8,W,8)}
   R_('#ffffff','#e4ddd0',0,0,34,H);R_('#ffffff','#e4ddd0',W-34,0,34,H);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(34,0,2,H);g.fillRect(W-36,0,2,H);g.fillStyle='#ffffff';g.fillRect(0,0,W,5);
@@ -627,7 +629,7 @@ function buildAll(B){
    let ex=pos.getX(b)-pos.getX(a),ez=pos.getZ(b)-pos.getZ(a);const l=Math.hypot(ex,ez)||1;ex/=l;ez/=l;
    for(let j=k;j<k+6;j++)uv.setXY(j,(pos.getX(j)*ex+pos.getZ(j)*ez)/tile,pos.getY(j)/p.h)}
   const top=regM(p.s,new THREE.MeshStandardMaterial({color:p.style==='sh'?0xf1ece3:0xe4ded2,roughness:.75}));
-  const pk=p.style+'|'+p.floors,sm=PODM[pk]||(PODM[pk]=regM(p.s,new THREE.MeshStandardMaterial({map:ctex(paintPodium(p.style,p.floors)),roughness:GL[p.style][0],metalness:GL[p.style][1]})));   // dung chung vat lieu cho cac khoi giong nhau (shophouse)
+  const pk=p.style+'|'+p.floors,sm=PODM[pk]||(PODM[pk]=regM(p.s,p.style==='sh'?(()=>{const tx=ctex(paintPodium(p.style,p.floors)),q=new THREE.MeshPhysicalMaterial({map:tx,roughness:.3,metalness:.15,clearcoat:1,clearcoatRoughness:.05,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.08});q.envMapIntensity=1.1;q.userData.envT=1;return q})():new THREE.MeshStandardMaterial({map:ctex(paintPodium(p.style,p.floors)),roughness:GL[p.style][0],metalness:GL[p.style][1]})));   // dung chung vat lieu cho cac khoi giong nhau (shophouse)
   const m=new THREE.Mesh(geo,[top,sm]);m.castShadow=m.receiveShadow=true;sectors[p.s].g.add(m);if(p.style==='nt')namaSign(p);if(p.sign)textSign(p);deckOf(p)}
  for(const t of B.towers){if(NTS&&t.s===4)continue;const h=t.h-t.y0,n=t.pts.length-1;
   for(let i=0;i<n;i++){const[x1,z1]=t.pts[i],[x2,z2]=t.pts[i+1],L0=Math.hypot(x2-x1,z2-z1),L=L0+(i>0?t.w/2:0)+(i<n-1?t.w/2:0),ux=(x2-x1)/L0,uz=(z2-z1)/L0;
@@ -760,12 +762,17 @@ if(NTS){const gn=new GLTFLoader();gn.setMeshoptDecoder(MeshoptDecoder);
   const gold=regM(4,new THREE.MeshPhysicalMaterial({map:GG,color:0xffffff,metalness:.3,roughness:.12,clearcoat:1,clearcoatRoughness:.03,emissive:0xffffff,emissiveMap:GG,emissiveIntensity:.26,flatShading:true,side:THREE.DoubleSide}));gold.envMapIntensity=1.6;gold.userData.envT=1;
   const uvGold=(geo,M)=>{const G=geo.index?geo.toNonIndexed():geo,p=G.attributes.position,n=p.count,uv=new Float32Array(n*2),A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3(),N=new THREE.Vector3();
    for(let i=0;i<n;i+=3){A.fromBufferAttribute(p,i).applyMatrix4(M);B.fromBufferAttribute(p,i+1).applyMatrix4(M);C.fromBufferAttribute(p,i+2).applyMatrix4(M);N.subVectors(B,A).cross(C.clone().sub(A));const sx=Math.abs(N.x)>Math.abs(N.z),cy=(A.y+B.y+C.y)/3;
-    for(let j=0;j<3;j++){const V=j?j===1?B:C:A;uv[(i+j)*2]=(sx?V.z:V.x)/34;uv[(i+j)*2+1]=cy<22.85?V.y/22.85:(V.y-22.85)/20}}
+    for(let j=0;j<3;j++){const V=j?j===1?B:C:A;uv[(i+j)*2]=(sx?V.z:V.x)/34;uv[(i+j)*2+1]=cy<22.85?V.y/22.85:(V.y-22.85)/20}CL[i/3]=(cy>22.4&&cy<24.9)||cy<6?1:0}
    G.setAttribute('uv',new THREE.BufferAttribute(uv,2));return G};
+  /* 11/12: lan can mai khoi de + kinh tang tret la kinh trong */
+  let CL=[];const pick=(G,f)=>{const o2=new THREE.BufferGeometry();for(const k in G.attributes){const a=G.attributes[k],n=a.itemSize,src=a.array,out=[];for(let t=0;t<CL.length;t++)if(CL[t]===f)for(let q=0;q<3*n;q++)out.push(src[t*3*n+q]);o2.setAttribute(k,new THREE.BufferAttribute(new src.constructor(out),n,a.normalized))}return o2};
+  const clear=regM(4,new THREE.MeshPhysicalMaterial({color:0xe6f1f2,metalness:0,roughness:.04,clearcoat:1,clearcoatRoughness:.02,transparent:true,opacity:.38,emissive:0xffe2b0,emissiveIntensity:.12,flatShading:true,side:THREE.DoubleSide,depthWrite:false}));clear.envMapIntensity=1.4;clear.userData.envT=1;const ADD=[];
   o.updateMatrixWorld(true);const OI=o.matrixWorld.clone().invert();
-  o.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;if(m.material.name==='Translucent_Glass_Gray'||m.material.name==='Color_M07'){m.geometry=uvGold(m.geometry,OI.clone().multiply(m.matrixWorld));m.material=gold;return}const mt=m.material,q=NM[mt.name];
+  o.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;if(m.material.name==='Translucent_Glass_Gray'||m.material.name==='Color_M07'){const isG=m.material.name==='Translucent_Glass_Gray';CL=[];const G=uvGold(m.geometry,OI.clone().multiply(m.matrixWorld));m.material=gold;
+    if(isG){m.geometry=pick(G,0);const c=new THREE.Mesh(pick(G,1),clear);c.matrix.copy(m.matrix);c.matrixAutoUpdate=false;c.renderOrder=2;ADD.push([m.parent,c])}else m.geometry=G;return}const mt=m.material,q=NM[mt.name];
    if(q){mt.color.setHex(q.c);mt.roughness=q.r;mt.metalness=q.m;if(q.e){mt.emissive.setHex(q.e);mt.emissiveIntensity=q.ei}mt.envMapIntensity=1.25}
    if(mt.map){mt.map.anisotropy=8}regM(4,mt)});
+  for(const[pa,c] of ADD)pa.add(c);
   sectors[4].g.add(o)},e=>console.error(e))}).catch(e=>console.error(e))}
 fetch('toa-nha.json').then(r=>r.json()).then(buildAll).catch(e=>{console.error(e);loaded('toà nhà')});
 // ---- nền dựng khối: cỏ, sân lát nổi khối theo mặt bằng (nen.json), đường + mặt nước + cát ở lớp nền
