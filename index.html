@@ -783,8 +783,8 @@ if(TAS){const ga=new GLTFLoader();ga.setMeshoptDecoder(MeshoptDecoder);
    if(mt.name.startsWith('glass_')){mt.color.setHex(0x3f4d54);mt.metalness=.6;mt.roughness=.06;mt.envMapIntensity=1.3;mt.userData.envT=1}
    else{mt.color.setHex(parseInt(mt.name.slice(2,8),16));if(mt.name==='m_5fb3c9'){mt.roughness=.05;mt.metalness=.1}else{mt.roughness=.78;mt.metalness=0}}
    regM(1,mt)});sectors[1].g.add(o)},e=>console.error(e))}).catch(e=>console.error(e))}
-/* 11/12: Costamigo - toa condotel dung tu file SketchUp (thu nho ~1:150, dat gon trong mui Costamigo, giu biet thu ban cu) */
-const CSX={x:3.17568,z:2.14602,r:4.306879,s:0.0067000};
+/* 11/12: Costamigo - toa condotel dung tu file SketchUp (dat dung o dat trong canh khu biet thu theo anh ve tinh, thu nho vua o dat) */
+const CSX={x:1.90460,z:2.02428,r:2.443461,s:0.0048960};
 {const gc=new GLTFLoader();gc.setMeshoptDecoder(MeshoptDecoder);
  fetch('cs-skp.json').then(r=>r.json()).then(j=>{const b=atob(j.glb),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);gc.parse(a.buffer,'',g=>{
   const o=g.scene;o.position.set(CSX.x,0,CSX.z);o.rotation.y=CSX.r;o.scale.setScalar(CSX.s);
