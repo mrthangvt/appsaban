@@ -1007,7 +1007,7 @@ function deep(){const m=location.hash.match(/kham-pha=([a-z0-9-]+)/);if(m){const
 // ---- kéo xoay, nghiêng, phóng to
 const MIND=()=>Math.max(9.5,9.5*1.3*innerHeight/innerWidth);
 // (09/12) khoa goc nghieng co dinh theo anh anh Thang gui; zoom va xoay ngang van tu do. Mo khoa: them ?mo-khoa-view vao link
-const VLOCK=!location.search.includes('mo-khoa-view'),LOCK_POL=1.4;let pol=VLOCK?LOCK_POL:1.0,dist=innerWidth<innerHeight?Math.max(12.6,MIND()*.68):VLOCK?Math.max(12.6,MIND()*1.22):Math.max(12.5,MIND()*1.2),ptrs=new Map(),moved=0,pinch=0;const DMIN=VLOCK?7.2:2.5;/* zoom in toi da nhu anh anh gui 09/12 *//* (09/12) chi zoom ra tu goc khoa */
+const VLOCK=!location.search.includes('mo-khoa-view'),LOCK_POL=1.4;let pol=VLOCK?LOCK_POL:1.0,dist=innerWidth<innerHeight?Math.max(12.6,MIND()*.68):VLOCK?Math.max(12.6,MIND()*1.22):Math.max(12.5,MIND()*1.2),ptrs=new Map(),moved=0,pinch=0;const DMIN=1.1,ZREF=VLOCK?7.2:5;/* 11/12: mo khoa zoom, zoom gan thi tam nhin truot ra mep ban phia truoc *//* zoom in toi da nhu anh anh gui 09/12 *//* (09/12) chi zoom ra tu goc khoa */
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
 let sw0=null;stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;sw0=ptrs.size===1?{x:e.clientX,y:e.clientY,t:performance.now()}:null;stage.classList.add('drag');target=null;
  if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
@@ -1042,7 +1042,8 @@ function frame(){const dt=Math.min(clk.getDelta(),.05),t=clk.elapsedTime;
  table.rotation.y=tableAng;ENVR.value.setFromMatrix4(ENVM.makeRotationY(-tableAng*.6));
  WT.value=t;COMET.offset.x=-t*.35;float.position.y=reduce?0:Math.sin(t*.9)*.08;halo.rotation.y=-t*.1;pool.material.opacity=.5+Math.sin(t*.9)*.08;
  curPol+=((planView?.02:pol)-curPol)*Math.min(1,dt*3);curDist+=((planView?Math.max(dist,15):dist)-curDist)*Math.min(1,dt*4);
- cam.position.set(LK[0],Math.cos(curPol)*curDist+.3,Math.sin(curPol)*curDist+LK[1]);cam.lookAt(LK[0],planView?0:.25,LK[1]);cam.updateMatrixWorld();
+ const zt=planView?0:THREE.MathUtils.smoothstep(curDist,DMIN,ZREF),zk=1-zt,LZ=LK[1]+zk*2.75,LY=.25-zk*.17;
+ cam.position.set(LK[0],Math.cos(curPol)*curDist+.3-zk*.22,Math.sin(curPol)*curDist+LZ);cam.lookAt(LK[0],planView?0:LY,LZ);cam.updateMatrixWorld();
  for(const s of sectors){const d=s.tk-s.k;if(Math.abs(d)>.002||s.dirty){s.dirty=0;s.k+=d*Math.min(1,dt*6);
    for(const mm of s.L){const b=mm.userData.base;if(!b)continue;mm.color.copy(b)}
    s.ol.material.opacity=Math.max(0,s.k)}
@@ -1051,7 +1052,7 @@ function frame(){const dt=Math.min(clk.getDelta(),.05),t=clk.elapsedTime;
   v.project(cam);v2.project(cam);const x1=(v.x+1)/2*innerWidth,y1=(1-v.y)/2*innerHeight,x2=(v2.x+1)/2*innerWidth,y2=(1-v2.y)/2*innerHeight;
   s.tag.style.left=x2+'px';s.tag.style.top=(y2-4)+'px';
   s.stem.setAttribute('x1',x1);s.stem.setAttribute('y1',y1);s.stem.setAttribute('x2',x2);s.stem.setAttribute('y2',y2);s.dot.setAttribute('cx',x1);s.dot.setAttribute('cy',y1)}
- {const hs=THREE.MathUtils.clamp(curDist*.7,1.4,4.6),tx=LK[0],tz=LK[1],tex=2*hs/sun.shadow.mapSize.x;const sx=Math.round(tx/tex)*tex,sz=Math.round(tz/tex)*tex;
+ {const hs=THREE.MathUtils.clamp(curDist*.7,1.4,4.6),tx=LK[0],tz=LZ,tex=2*hs/sun.shadow.mapSize.x;const sx=Math.round(tx/tex)*tex,sz=Math.round(tz/tex)*tex;
   sun.target.position.set(sx,0,sz);sun.position.set(sx+SUND.x*10,SUND.y*10,sz+SUND.z*10);const sc=sun.shadow.camera;if(Math.abs(sc.right-hs)>1e-4){sc.left=sc.bottom=-hs;sc.right=sc.top=hs;sc.updateProjectionMatrix()}}
  if(!exploring){/* tranh nhan chong nhau: day nhan sau len tren */
   const R_=sectors.map(s=>{const w=s.tag.offsetWidth,h=s.tag.offsetHeight,x=parseFloat(s.tag.style.left),y=parseFloat(s.tag.style.top);return{s,x,y,w,h}}).sort((a,b)=>b.y-a.y);
