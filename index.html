@@ -115,7 +115,7 @@ body.exploring .lft{flex-direction:row}
 .qr b{display:block;font-size:17px;font-weight:600;line-height:1.35}
 .qr small{font-size:13px;color:var(--muted)}
 .go{width:100%;min-height:62px;border:0;border-radius:14px;background:var(--green);color:#0b1a07;font-size:21px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px}
-.row2{display:flex;gap:10px;margin-top:12px}
+.go.wait{background:#2a3550;color:#dfe5ee;font-size:17px}.row2{display:flex;gap:10px;margin-top:12px}
 .row2 button{flex:1;min-height:52px;border-radius:12px;border:1px solid var(--line);background:none;font-size:17px;font-weight:600;cursor:pointer}
 .adm-n{font-size:12px;color:var(--gold);margin-top:12px}
 .exp{position:fixed;inset:0;z-index:25;background:#070c17;display:grid;grid-template-columns:clamp(240px,20vw,320px) 1fr;grid-template-rows:96px 1fr 92px;gap:0 20px;padding:0 clamp(16px,1.6vw,30px) 16px}
@@ -154,6 +154,7 @@ body.exploring .lft{flex-direction:row}
 .esw button{width:52px;height:52px;border:0;border-radius:50%;background:none;font-size:22px;cursor:pointer}
 .esw div{min-width:130px;text-align:center;line-height:1.25}
 .esw small{font-size:12px;color:var(--muted)}.esw b{display:block;font-size:18px}
+.bigv{position:fixed;inset:0;z-index:50;background:#000}.bigv[hidden]{display:none}.bigv img,.bigv iframe{width:100%;height:100%;object-fit:cover;border:0;display:block}.bigc{position:absolute;left:56px;bottom:48px;padding:18px 28px;border-radius:16px;background:rgba(11,18,33,.78);color:#fff}.bigc b{display:block;font-size:52px;line-height:1.1}.bigc span{font-size:24px;color:#dfe5ee}
 #load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--muted);font-size:15px;pointer-events:none}
 body.lon .seg,body.lon .bar,body.lon .hintp,body.lon .recenter,body.lon .pv,body.lon .layers{display:none!important}
 body.lon #stage{pointer-events:none}
@@ -233,6 +234,7 @@ body.exploring .bar,body.exploring .hintp,body.exploring .recenter,body.explorin
   </div>
 </aside>
 
+<div class="bigv" id="bigv" hidden></div>
 <section class="exp" id="exp" hidden aria-label="Khám phá dự án">
   <aside class="emenu" id="eMenu"></aside>
   <main class="emain">
@@ -832,10 +834,12 @@ const META=[
   en:['Long Thanh – Dau Giay expressway hugs the model edge','Towards Ring Road 3 junction (2 km) and Long Thanh airport','River, marina and Nguyen Duy Trinh road']},
  {slug:'ninh-thuan',loc:['Phan Rang · Khánh Hòa','Phan Rang · Khanh Hoa'],type:['Căn hộ, shophouse','Apartments, shophouses'],
   en:['16/4 road leads to the sea, towards Binh Son beach (3.4 km)','Doan Thi Diem and Ho Xuan Huong roads on both sides of the site','Towards Thap Cham 5.8 km']}];
+/* 11/12: nut Kham pha du an mo link chi tiet do anh Thang lam; dien link vao day */
+const LINK={'costamigo':'','the-an':'','quan-7':'','tam-da':'','ninh-thuan':''};
 P[4].pts=P[4].pts.slice(1);P.forEach(p=>p.pts=p.pts.slice(0,3));
-const TX={vi:{bigscreen:'Màn hình lớn',sync:'Đồng bộ',par:'Song song',capSync:'Màn hình lớn đang hiển thị giống iPad',capPar:'Màn hình lớn đang chiếu Khám phá dự án',
+const TX={vi:{bigscreen:'Màn hình lớn',sync:'Đồng bộ',par:'Song song',capSync:'Màn hình lớn đang hiển thị giống iPad',capPar:'Màn hình lớn đang chiếu dự án',
  pvLive:'Màn hình lớn đang chiếu',pvGo:'Điều khiển màn hình lớn',layers:'Lớp thông tin',lyRoad:'Giao thông',lyAm:'Tiện ích',lyDist:'Khoảng cách',recenter:'Căn lại',
- s1:'Xoay mô hình',s2:'Chọn dự án',s3:'Chi tiết dự án',ident:'Điểm nhận diện',qrT:'Quét mã để nhận tài liệu dự án',qrS:'Brochure · bảng giá · vị trí',explore:'Khám phá dự án',
+ s1:'Xoay mô hình',s2:'Chọn dự án',s3:'Chi tiết dự án',ident:'Điểm nhận diện',qrT:'Quét mã để nhận tài liệu dự án',qrS:'Brochure · bảng giá · vị trí',explore:'Khám phá dự án',noLink:'Đang chờ gắn link chi tiết',
  prevW:'Múi trước',nextW:'Múi sau',back:'Về sa bàn tổng',h1:'Kéo để xoay · Chạm vào múi để chọn dự án',h2:'Vuốt ngang để sang múi kế bên',phys:'Sa bàn vật lý: đang sáng đèn múi',
  wedge:'Múi',proj:'Dự án',type:'Loại hình',scale:'Quy mô',prog:'Tiến độ',legal:'Pháp lý',cdt:'Theo dữ liệu CĐT',core:'Chạm để về toàn cảnh',overview:'Sa bàn tổng',
  lonb:'Màn hình lớn',m_tq:'Tổng quan',m_vt:'Vị trí & kết nối',m_mb:'Mặt bằng tổng thể',m_pk:'Phân khu & sản phẩm',m_ch:'Mặt bằng căn hộ',m_ti:'Tiện ích',m_360:'Phối cảnh 360°',m_td:'Tiến độ & pháp lý',m_tl:'Tài liệu & QR',
@@ -846,9 +850,9 @@ const TX={vi:{bigscreen:'Màn hình lớn',sync:'Đồng bộ',par:'Song song',c
  ph_ti:['Tiện ích nội khu và khoảng cách đi bộ','Ảnh tiện ích'],ph_360:['Ảnh 360° từ căn mẫu, tầng thượng, tiện ích'],ph_td:['Tiến độ xây dựng theo tháng','Giấy phép, pháp lý dự án'],ph_vid:['Video phối cảnh dự án'],
  vtT:'Vị trí & kết nối',tlT:'Tài liệu & QR',road:{exp:'Cao tốc',ql:'QL1K',dt:'ĐT719',llv:'Lê Văn Lương',r164:'Đường 16/4'},
  am:{beach:'Bãi biển',club:'Hồ bơi & clubhouse',marina:'Bến du thuyền',school:'Trường học',pod:'Tiện ích khối đế',roof:'Hồ bơi tầng mái'}},
- en:{bigscreen:'Big screen',sync:'Mirror',par:'Side by side',capSync:'The big screen shows the same as the iPad',capPar:'The big screen is showing Explore project',
+ en:{bigscreen:'Big screen',sync:'Mirror',par:'Side by side',capSync:'The big screen shows the same as the iPad',capPar:'The big screen is showing',
  pvLive:'Now on the big screen',pvGo:'Control the big screen',layers:'Info layers',lyRoad:'Roads',lyAm:'Amenities',lyDist:'Distance',recenter:'Reset view',
- s1:'Rotate model',s2:'Choose project',s3:'Project details',ident:'Landmarks',qrT:'Scan to get the project documents',qrS:'Brochure · price list · location',explore:'Explore project',
+ s1:'Rotate model',s2:'Choose project',s3:'Project details',ident:'Landmarks',qrT:'Scan to get the project documents',qrS:'Brochure · price list · location',explore:'Explore project',noLink:'Detail link coming soon',
  prevW:'Previous',nextW:'Next',back:'Back to overview',h1:'Drag to rotate · Tap a wedge to choose a project',h2:'Swipe sideways for the next wedge',phys:'Physical model: lights on for',
  wedge:'Wedge',proj:'Project',type:'Type',scale:'Scale',prog:'Progress',legal:'Legal status',cdt:'Per developer data',core:'Tap for the full view',overview:'Overview',
  lonb:'Big screen',m_tq:'Overview',m_vt:'Location & access',m_mb:'Master plan',m_pk:'Zones & products',m_ch:'Unit plans',m_ti:'Amenities',m_360:'360° views',m_td:'Progress & legal',m_tl:'Documents & QR',
@@ -890,7 +894,7 @@ function render(){const b=document.body;b.classList.toggle('exploring',exploring
  $('layers').hidden=!planView||exploring;$('mSync').setAttribute('aria-pressed',mode==='sync');$('mPar').setAttribute('aria-pressed',mode==='par');
  const lp=lonState&&lonState.sel>=0?lonState.sel:(sel>=0?sel:0);
  $('scrCap').textContent=mode==='sync'?t('capSync'):`${t('capPar')} ${P[lp].n}`;
- $('pv').hidden=!(mode==='par'&&!exploring&&ROLE==='ipad');$('pvImg').src=P[lp].img;$('pvT').textContent=`${t('explore')} · ${P[lp].n}`;
+ $('pv').hidden=!(mode==='par'&&!exploring&&ROLE==='ipad');$('pvImg').src=P[lp].img;$('pvT').textContent=`${P[lp].n} · ${META[lp].loc[L()]}`;
  $('lonb').textContent=`${t('lonb')} · ${mode==='sync'?t('sync'):t('par')}`;
  $('crumb').innerHTML='';if(exploring&&sel>=0){const s1=document.createElement('span');s1.textContent=t('overview')+'  ›  ';const s2=document.createElement('b');s2.textContent=`${P[sel].n} · ${t('explore')}`;$('crumb').append(s1,s2)}
  const vt=viewOffTarget();document.querySelector('.bar').style.transform=`translateX(calc(-50% - ${vt}px))`;document.querySelector('.bar').classList.toggle('compact',vt>0&&innerWidth<1600);
@@ -900,7 +904,7 @@ document.querySelectorAll('.stp').forEach(e=>e.onclick=()=>setStep(+e.dataset.s)
 $('home').onclick=goHome;$('logo').onclick=goHome;$('recenter').onclick=recenter;
 $('v3d').onclick=()=>{planView=false;render()};$('vPlan').onclick=()=>{planView=true;faceTo(sel>=0?sel:0);LK=[0,0];render()};
 $('lVi').onclick=()=>{lang='vi';i18n();render()};$('lEn').onclick=()=>{lang='en';i18n();render()};
-$('pClose').onclick=()=>{step=2;render()};$('pPrev').onclick=()=>stepW(-1);$('pNext').onclick=()=>stepW(1);$('pGo').onclick=()=>openExp(sel,'mb');
+$('pClose').onclick=()=>{step=2;render()};$('pPrev').onclick=()=>stepW(-1);$('pNext').onclick=()=>stepW(1);$('pGo').onclick=()=>{const u=LINK[META[sel].slug];if(u){if(mode==='par')bc();else window.open(u,'_blank','noopener')}else{const b=$('pGo');b.classList.add('wait');b.firstChild.textContent=t('noLink');setTimeout(()=>{b.classList.remove('wait');b.firstChild.textContent=t('explore')},2200)}};
 ['lyRoad','lyAm','lyDist'].forEach(k=>$(k).onclick=()=>{$(k).setAttribute('aria-pressed',$(k).getAttribute('aria-pressed')!=='true');buildOvl()});
 addEventListener('keydown',e=>{lastIn=performance.now();if(exploring){if(e.key==='Escape')closeExp(true);return}if(e.key==='ArrowRight')stepW(1);if(e.key==='ArrowLeft')stepW(-1);if(e.key==='Escape')setStep(1)});
 setInterval(()=>{if(sel<0){show=(show+1)%5;drawScreens()}},5000);
@@ -966,16 +970,18 @@ addEventListener('resize',()=>{if(exploring)pzFit()});
 const CH='BroadcastChannel' in window?new BroadcastChannel('sa-ban-eras-gallery'):null;let bcT=0;
 function bc(){if(!CH||ROLE!=='ipad')return;CH.postMessage({k:'st',step,sel,planView,lang,mode,exploring,menu,tableAng,dist,auto,LK})}
 $('mSync').onclick=()=>{mode='sync';render()};
-$('mPar').onclick=()=>{if(exploring)closeExp(true);mode='par';render()};
-$('pvGo').onclick=()=>{const ls=lonState||{sel:sel>=0?sel:0,menu:'mb'};mode='sync';openExp(ls.sel>=0?ls.sel:0,ls.menu||'mb')};
+$('mPar').onclick=()=>{mode='par';render()};
+$('pvGo').onclick=()=>{const ls=lonState||{sel:sel>=0?sel:0};mode='sync';const i=ls.sel>=0?ls.sel:(sel>=0?sel:0);if(sel!==i)select(i,true);step=3;render()};
 $('scrOpen').onclick=()=>{const u=new URL(location.href);u.searchParams.set('man','lon');u.hash='';try{window.open(u.toString(),'sa-ban-man-hinh-lon')}catch(e){}};
 if(CH){CH.onmessage=({data:d})=>{if(!d)return;
  if(ROLE==='ipad'){if(d.k==='lon'){lonState=d;render()}if(d.k==='hello')bc();return}
  if(d.k!=='st')return;mode=d.mode;if(lang!==d.lang){lang=d.lang;i18n()}
  if(d.mode==='sync'){planView=d.planView;if(d.sel!==sel)select(d.sel,false);step=d.step;tableAng=d.tableAng;target=null;auto=false;dist=d.dist;LK=d.LK;
   if(d.exploring){if(!exploring||menu!==d.menu||lonSel!==d.sel){lonSel=d.sel;openExp(d.sel,d.menu)}}else if(exploring)closeExp(false);render()}
- else{const i=d.sel>=0?d.sel:(lonSel>=0?lonSel:0);if(!exploring||lonSel!==i){lonSel=i;openExp(i,'mb')}}
- CH.postMessage({k:'lon',sel:exploring?sel:-1,menu,exploring})}}
+ else{const i=d.sel>=0?d.sel:(lonSel>=0?lonSel:0);if(lonSel!==i||$('bigv').hidden){lonSel=i;showBig(i)}}
+ if(d.mode==='sync')$('bigv').hidden=true;
+ CH.postMessage({k:'lon',sel:$('bigv').hidden?-1:lonSel})}}
+function showBig(i){const v=$('bigv'),u=LINK[META[i].slug];v.replaceChildren();if(u){const f=document.createElement('iframe');f.src=u;f.title=P[i].n;v.appendChild(f)}else{const im=document.createElement('img');im.src=P[i].img;im.alt=P[i].n;const c=document.createElement('div');c.className='bigc';c.innerHTML='<b></b><span></span>';c.firstChild.textContent=P[i].n;c.lastChild.textContent=META[i].loc[L()];v.append(im,c)}v.hidden=false}
 let lonSel=-1;
 if(ROLE==='lon'){document.body.classList.add('lon');CH&&CH.postMessage({k:'hello'})}
 setInterval(()=>{if(ROLE==='ipad'&&CH&&(auto||target!==null||ptrs.size||Math.abs(angVel)>1e-4))bc()},120);
@@ -988,7 +994,7 @@ setInterval(()=>{if(ROLE!=='ipad')return;const idle=(performance.now()-lastIn)/1
 const wake=()=>{lastIn=performance.now();if(touring){touring=false;goHome()}};
 ['pointerdown','wheel','keydown'].forEach(ev=>addEventListener(ev,wake,{capture:true,passive:true}));
 /* liên kết sâu từ mã QR: #kham-pha=<dự án> */
-function deep(){const m=location.hash.match(/kham-pha=([a-z0-9-]+)/);if(m){const i=META.findIndex(x=>x.slug===m[1]);if(i>=0)setTimeout(()=>openExp(i,'tq'),300)}}
+function deep(){const m=location.hash.match(/kham-pha=([a-z0-9-]+)/);if(m){const i=META.findIndex(x=>x.slug===m[1]);if(i>=0)setTimeout(()=>{select(i,true);step=3;render()},300)}}
 // ---- kéo xoay, nghiêng, phóng to
 const MIND=()=>Math.max(9.5,9.5*1.3*innerHeight/innerWidth);
 // (09/12) khoa goc nghieng co dinh theo anh anh Thang gui; zoom va xoay ngang van tu do. Mo khoa: them ?mo-khoa-view vao link
