@@ -46,7 +46,7 @@ body.exploring .lft{flex-direction:row}
 .seg .lbl{color:var(--muted);font-weight:400;padding:0 10px 0 12px}
 .seg button[aria-pressed=true]{background:var(--green);color:#0b1a07;font-weight:600}
 .rgt{transition:margin .35s}@media(min-width:861px){body.pOpen .rgt{margin-right:calc(min(460px,34vw) + 6px)}}
-.cap{font-size:13px;color:var(--muted);padding-right:8px;text-align:right}
+.cap{display:none!important;font-size:13px;color:var(--muted);padding-right:8px;text-align:right}
 .pv{width:300px;border-radius:16px;background:var(--navy);border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:10px}
 .pv[hidden]{display:none}
 .pv .pvh{display:flex;align-items:center;gap:8px;font-size:13px;color:#fff}
@@ -78,7 +78,7 @@ body.exploring .lft{flex-direction:row}
 .lang span{width:1px;height:16px;background:var(--muted)}
 .bar button:focus-visible,.tag:focus-visible,.panel button:focus-visible,.exp button:focus-visible,.seg button:focus-visible{outline:2px solid #8fb0ff;outline-offset:2px}
 .layers{position:fixed;left:clamp(14px,2vw,60px);top:50%;transform:translateY(-50%);width:240px;padding:20px 22px;border-radius:16px;background:var(--navy);border:1px solid var(--line);z-index:15}
-.layers[hidden]{display:none}
+.layers[hidden],.layers{display:none!important}
 .layers h4{margin:0 0 10px;font-size:17px;font-weight:600}
 .sw{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;border:0;background:none;font-size:17px;color:#dfe5ee;cursor:pointer;padding:0}
 .sw i{width:54px;height:30px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid var(--line);position:relative;transition:background .25s}
@@ -918,7 +918,7 @@ function buildOvl(){const o=$('ovl');o.replaceChildren();ovlItems.length=0;const
  if(on('lyAm'))AMEN.forEach(([k,a,r],n)=>add('am',`<b>${n+1}</b>${esc(TX[lang].am[k])}`,a,r));
  if(on('lyDist'))P.forEach((p,i)=>{const s=sectors[i];const mid=(p.a0+p.a1)/2,ar=p.a1-p.a0<30?2.2:1.75;const len=100/p.k;/* 100 m thực tế theo tỷ lệ múi */
   add('ru','<i></i><span>100 m</span>',mid,ar,{ruler:len})});
- coreEl=document.createElement('button');coreEl.className='core';coreEl.innerHTML='<img src="logo-erasland.png" alt="Erasland"><span></span>';coreEl.lastChild.textContent=t('core');coreEl.onclick=()=>{select(-1);step=1;recenter();render()};o.appendChild(coreEl)}
+ if(false){coreEl=document.createElement('button');coreEl.className='core';coreEl.innerHTML='<img src="logo-erasland.png" alt="Erasland"><span></span>';coreEl.lastChild.textContent=t('core');coreEl.onclick=()=>{select(-1);step=1;recenter();render()};o.appendChild(coreEl)}}/* 11/12: bo logo tren tru o Masterplan */
 const ovv=new THREE.Vector3(),ovv2=new THREE.Vector3();
 function placeOvl(){const vis=planView&&!exploring;$('ovl').style.display=vis?'block':'none';if(!vis)return;
  for(const it of ovlItems){ovv.copy(it.v);table.localToWorld(ovv);ovv.project(cam);const x=(ovv.x+1)/2*innerWidth,y=(1-ovv.y)/2*innerHeight;it.e.style.left=x+'px';it.e.style.top=y+'px';
