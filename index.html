@@ -774,8 +774,8 @@ if(NTS){const gn=new GLTFLoader();gn.setMeshoptDecoder(MeshoptDecoder);
    if(mt.map){mt.map.anisotropy=8}regM(4,mt)});
   for(const[pa,c] of ADD)pa.add(c);
   sectors[4].g.add(o)},e=>console.error(e))}).catch(e=>console.error(e))}
-/* 11/12: Costamigo - toa condotel dung tu file SketchUp (ty le ~1:123, khop duong ven bien + dai lo) */
-const CSX={x:2.05487,z:0.78323,r:4.917744,s:0.00814035};
+/* 11/12: Costamigo - toa condotel dung tu file SketchUp (thu nho ~1:150, dat gon trong mui Costamigo, giu biet thu ban cu) */
+const CSX={x:3.17568,z:2.14602,r:4.306879,s:0.0067000};
 {const gc=new GLTFLoader();gc.setMeshoptDecoder(MeshoptDecoder);
  fetch('cs-skp.json').then(r=>r.json()).then(j=>{const b=atob(j.glb),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);gc.parse(a.buffer,'',g=>{
   const o=g.scene;o.position.set(CSX.x,0,CSX.z);o.rotation.y=CSX.r;o.scale.setScalar(CSX.s);
