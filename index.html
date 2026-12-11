@@ -615,8 +615,10 @@ function deckOf(p){if(!p.deck)return;const h=p.h,DC=p.style==='an'?{d:[0x8d8c88,
   const dg=new THREE.ShapeGeometry(sh);dg.rotateX(-Math.PI/2);const mat=d.k==='w'?new THREE.MeshPhysicalMaterial({color:c[0],roughness:c[1],clearcoat:1,emissive:0x0b4f66,emissiveIntensity:.35,polygonOffset:true,polygonOffsetFactor:-2-j}):new THREE.MeshStandardMaterial({color:c[0],roughness:c[1],metalness:c[2],polygonOffset:true,polygonOffsetFactor:-2-j});
   const dm=new THREE.Mesh(dg,regM(p.s,mat));dm.position.y=h+.0006+j*.0002;dm.receiveShadow=true;sectors[p.s].g.add(dm)})}
 const PODM={};
+/* 11/12: Ninh Thuan dung tu file SketchUp (de + 2 thap); ?nt-cu de xem ban cu */
+const NTS=!location.search.includes('nt-cu'),NTX={"cx":-3.01665,"cz":0.41198,"r":-2.96793,"s":0.0088593,"trees":[[4,0,-3.0726,0.4187,0.01064,5.922,0.2024],[4,0,-3.5611,0.5024,0.00549,3.211,0.2024],[4,0,-2.5317,0.1945,0.00406,6.131,0.2024],[4,0,-2.4803,0.2687,0.00406,0.508,0.2024],[4,0,-3.1839,0.3862,0.00618,3.814,0.2024],[4,0,-3.4071,0.3473,0.00406,2.364,0.2024],[4,0,-2.8684,0.2595,0.00533,5.036,0.2024],[4,0,-2.4833,0.2974,0.00406,1.096,0.2024],[4,0,-2.8124,0.2593,0.0081,5.474,0.2024],[4,0,-3.2716,0.3492,0.00723,3.416,0.2024],[4,0,-3.5156,0.3669,0.00406,5.666,0.2024],[4,0,-2.5944,0.2052,0.00406,2.997,0.2024],[4,0,-2.7189,0.2268,0.00406,2.704,0.2024],[4,0,-3.4515,0.3556,0.00406,4.955,0.2024],[4,0,-3.5674,0.4599,0.00406,6.18,0.2024],[4,0,-2.9306,0.5102,0.01062,2.322,0.2024],[4,0,-2.6503,0.2143,0.00406,6.085,0.2024],[4,0,-3.024,0.287,0.00774,5.834,0.2024],[4,0,-3.1659,0.3198,0.00696,1.116,0.2024],[4,0,-2.5685,0.1999,0.00419,3.824,0.2024],[4,0,-2.6867,0.2224,0.00406,4.427,0.2024],[4,0,-2.4744,0.3234,0.0043,5.921,0.2024],[4,0,-3.036,0.5087,0.00784,4.18,0.2024],[4,0,-3.0249,0.4679,0.00651,0.838,0.2024],[4,0,-2.9135,0.2945,0.00943,3.127,0.2024],[4,0,-3.571,0.428,0.00406,3.1,0.2024],[4,0,-3.5424,0.3714,0.00406,3.141,0.2024],[4,0,-3.3632,0.3828,0.00725,6.02,0.2024],[4,0,-2.4588,0.3995,0.00406,2.198,0.2024],[4,0,-2.486,0.2286,0.0043,1.405,0.2024],[4,0,-2.6927,0.2658,0.00725,3.279,0.2024],[4,0,-2.6134,0.2097,0.00406,4.027,0.2024],[4,0,-3.3469,0.337,0.00406,5.898,0.2024]]};
 function buildAll(B){
- for(const p of B.podiums){if(p.style==='nt'||p.style==='q7'){buildNTPod(p);if(p.style==='nt')namaSign(p);continue}const s=new THREE.Shape(p.poly.map(([x,z])=>new THREE.Vector2(x,-z)));
+ for(const p of B.podiums){if(NTS&&p.s===4&&p.style==='nt')continue;if(p.style==='nt'||p.style==='q7'){buildNTPod(p);if(p.style==='nt')namaSign(p);continue}const s=new THREE.Shape(p.poly.map(([x,z])=>new THREE.Vector2(x,-z)));
   const geo=new THREE.ExtrudeGeometry(s,{depth:p.h,bevelEnabled:false});geo.rotateX(-Math.PI/2);
   const pos=geo.attributes.position,uv=geo.attributes.uv,cap=geo.groups[0],tile={an:.25,q7:.2,td:.25,nt:.3,cs:.22,sh:.0695}[p.style];
   for(let k=cap.start;k<cap.start+cap.count;k++)uv.setXY(k,.5+pos.getX(k)/(2*R),.5-pos.getZ(k)/(2*R));
@@ -626,7 +628,7 @@ function buildAll(B){
   const top=regM(p.s,new THREE.MeshStandardMaterial({color:p.style==='sh'?0xf1ece3:0xe4ded2,roughness:.75}));
   const pk=p.style+'|'+p.floors,sm=PODM[pk]||(PODM[pk]=regM(p.s,new THREE.MeshStandardMaterial({map:ctex(paintPodium(p.style,p.floors)),roughness:GL[p.style][0],metalness:GL[p.style][1]})));   // dung chung vat lieu cho cac khoi giong nhau (shophouse)
   const m=new THREE.Mesh(geo,[top,sm]);m.castShadow=m.receiveShadow=true;sectors[p.s].g.add(m);if(p.style==='nt')namaSign(p);if(p.sign)textSign(p);deckOf(p)}
- for(const t of B.towers){const h=t.h-t.y0,n=t.pts.length-1;
+ for(const t of B.towers){if(NTS&&t.s===4)continue;const h=t.h-t.y0,n=t.pts.length-1;
   for(let i=0;i<n;i++){const[x1,z1]=t.pts[i],[x2,z2]=t.pts[i+1],L0=Math.hypot(x2-x1,z2-z1),L=L0+(i>0?t.w/2:0)+(i<n-1?t.w/2:0),ux=(x2-x1)/L0,uz=(z2-z1)/L0;
    const cx=(x1+x2)/2+ux*((i<n-1?t.w/4:0)-(i>0?t.w/4:0)),cz=(z1+z2)/2+uz*((i<n-1?t.w/4:0)-(i>0?t.w/4:0)),seed=i*97+t.pts[0][0]*1000;
    if(t.style==='nt'||t.style==='q7'){buildNT(t,cx,cz,L,Math.atan2(-uz,ux),B.towers.indexOf(t)%2,i);continue}
@@ -702,7 +704,7 @@ function buildAll(B){
   const P=q.poly,cm=regM(q.s,new THREE.MeshStandardMaterial({color:0xf4efe6,roughness:.5}));for(let i=0;i<P.length;i+=Math.max(1,Math.floor(P.length/9))){const c=new THREE.Mesh(new THREE.CylinderGeometry(.0018,.0018,q.y,6),cm);c.position.set(P[i][0],q.y/2,P[i][1]);sectors[q.s].g.add(c)}}
  for(const q of B.domes||[]){const m=regM(q.s,new THREE.MeshStandardMaterial({color:0xc4a06e,roughness:.85}));const d=new THREE.Mesh(new THREE.SphereGeometry(q.r,32,10,0,Math.PI*2,0,Math.PI/2),m);d.scale.y=q.h/q.r;d.position.set(q.x,0,q.z);d.castShadow=true;sectors[q.s].g.add(d)}
  // tiện ích trên mái khối đế: bể bơi, sàn gỗ, bồn cây
- for(const q of B.roofs||[]){const[x,z,w,d,r]=q.pool,s=q.s;if(w>0){
+ for(const q of B.roofs||[]){if(NTS&&q.s===4)continue;const[x,z,w,d,r]=q.pool,s=q.s;if(w>0){
   const deck=new THREE.Mesh(new THREE.BoxGeometry(w+.035,.003,d+.035),regM(s,new THREE.MeshStandardMaterial({color:0xb68c62,roughness:.7})));deck.position.set(x,q.y+.0015,z);deck.rotation.y=r;deck.receiveShadow=true;sectors[s].g.add(deck);
   const pm=regM(s,new THREE.MeshPhysicalMaterial({color:0x3fb7d6,roughness:.06,metalness:0,clearcoat:1,emissive:0x0b4f66,emissiveIntensity:.35}));
   const pl=new THREE.Mesh(new THREE.BoxGeometry(w,.0045,d),pm);pl.position.set(x,q.y+.003,z);pl.rotation.y=r;sectors[s].g.add(pl);
@@ -739,9 +741,14 @@ function buildAll(B){
    const c1=new THREE.Mesh(new THREE.BoxGeometry(L*.42,.006,w*.72),hull);c1.position.set(-L*.08,.011,0);const c2=new THREE.Mesh(new THREE.BoxGeometry(L*.36,.0035,w*.76),cab);c2.position.set(-L*.06,.011,0);const c3=new THREE.Mesh(new THREE.BoxGeometry(L*.24,.005,w*.55),hull);c3.position.set(-L*.12,.0165,0);
    for(const o of[h,bow,c1,c2,c3]){o.castShadow=true;gp.add(o)}sectors[s].g.add(gp)}}
  // sân thượng tháp: bồn cây, bể bơi
- for(const q of B.troofs||[]){const m=q.kind==='planter'?regM(q.s,new THREE.MeshStandardMaterial({color:0x6e9e3e,roughness:.85})):q.kind==='pool'?regM(q.s,new THREE.MeshPhysicalMaterial({color:0x3fb7d6,roughness:.06,clearcoat:1,emissive:0x0b4f66,emissiveIntensity:.35})):regM(q.s,grassM());
+ for(const q of B.troofs||[]){if(NTS&&q.s===4)continue;const m=q.kind==='planter'?regM(q.s,new THREE.MeshStandardMaterial({color:0x6e9e3e,roughness:.85})):q.kind==='pool'?regM(q.s,new THREE.MeshPhysicalMaterial({color:0x3fb7d6,roughness:.06,clearcoat:1,emissive:0x0b4f66,emissiveIntensity:.35})):regM(q.s,grassM());
   const b=new THREE.Mesh(new THREE.BoxGeometry(q.w,q.h,q.d),m);b.position.set(q.x,q.y+q.h/2,q.z);b.rotation.y=q.r;b.castShadow=true;sectors[q.s].g.add(b)}
  loaded('toà nhà')}
+if(NTS){const gn=new GLTFLoader();gn.setMeshoptDecoder(MeshoptDecoder);
+ fetch('nt-skp.json').then(r=>r.json()).then(j=>{const b=atob(j.glb),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);gn.parse(a.buffer,'',g=>{
+  const o=g.scene;o.position.set(NTX.cx,0,NTX.cz);o.rotation.y=NTX.r;o.scale.setScalar(NTX.s);
+  o.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;const mt=m.material;if(mt.map){mt.map.anisotropy=8}regM(4,mt)});
+  sectors[4].g.add(o)},e=>console.error(e))}).catch(e=>console.error(e))}
 fetch('toa-nha.json').then(r=>r.json()).then(buildAll).catch(e=>{console.error(e);loaded('toà nhà')});
 // ---- nền dựng khối: cỏ, sân lát nổi khối theo mặt bằng (nen.json), đường + mặt nước + cát ở lớp nền
 function tileTex(draw,rep){const c=cv(256,256),g=c.getContext('2d');draw(g);const t=ctex(c);t.repeat.set(rep,rep);return t}
@@ -764,6 +771,7 @@ const getMesh=u=>fetch(u).then(r=>r.json()).then(j=>new Promise((ok,no)=>{const 
  gl.parse(a.buffer,'',g=>{let m;g.scene.traverse(o=>{if(o.isMesh&&!m)m=o});ok(m)},no)}));
 const LEAF=(t,c)=>{const h=Math.abs(Math.sin(t[2]*91.7+t[3]*47.3)*43758.5)%1;if(t[0]===3||t[0]===4){if(h<.09)return c.setRGB(2.5,1.45,.35);if(h<.15)return c.setRGB(3.0,.62,.38)}return c.setRGB(1,1,1)};   // lac dac cay la vang, la do (09/12)
 Promise.all([getMesh('cay-tan-rong.json'),getMesh('cay-dua.json'),fetch('cay.json').then(r=>r.json())]).then(([tan,dua,list])=>{
+ if(NTS)list=list.filter(t=>!(t[0]===4&&(t[6]||0)>.05)).concat(NTX.trees);
  const o=new THREE.Object3D(),sp=[tan,dua];
  for(let s=0;s<5;s++)for(let k=0;k<2;k++){const L=list.filter(t=>t[0]===s&&t[1]===k);if(!L.length)continue;
   for(const hi of[0,1]){const LL=L.filter(t=>((t[6]||0)>.5)===!!hi);if(!LL.length)continue;
