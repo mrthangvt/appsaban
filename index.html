@@ -783,14 +783,22 @@ if(TAS){const ga=new GLTFLoader();ga.setMeshoptDecoder(MeshoptDecoder);
    if(mt.name.startsWith('glass_')){mt.color.setHex(0x3f4d54);mt.metalness=.6;mt.roughness=.06;mt.envMapIntensity=1.3;mt.userData.envT=1}
    else{mt.color.setHex(parseInt(mt.name.slice(2,8),16));if(mt.name==='m_5fb3c9'){mt.roughness=.05;mt.metalness=.1}else{mt.roughness=.78;mt.metalness=0}}
    regM(1,mt)});sectors[1].g.add(o)},e=>console.error(e))}).catch(e=>console.error(e))}
-/* 11/12: Costamigo - toa condotel dung tu file SketchUp (dat dung o dat trong canh khu biet thu theo anh ve tinh, thu nho vua o dat) */
-const CSX={x:1.90460,z:2.02428,r:2.443461,s:0.0048960};
+/* 11/12: Costamigo dung lai toan khu tu file SketchUp tong the (20250619-BQH-PHOI CANH TONG THE TOAN KHU): mat bang, khoi Condotel, khoi biet thu/club house theo chieu cao that */
+const CSX={x:1.55590,z:1.77022,r:-1.361357,s:0.0067};
 {const gc=new GLTFLoader();gc.setMeshoptDecoder(MeshoptDecoder);
- fetch('cs-skp.json').then(r=>r.json()).then(j=>{const b=atob(j.glb),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);gc.parse(a.buffer,'',g=>{
-  const o=g.scene;o.position.set(CSX.x,0,CSX.z);o.rotation.y=CSX.r;o.scale.setScalar(CSX.s);
+ const ld=(u,f)=>fetch(u).then(r=>r.json()).then(j=>{const b=atob(j.glb),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);gc.parse(a.buffer,'',f,e=>console.error(e))}).catch(e=>console.error(e));
+ ld('cs-skp.json',g=>{const o=g.scene;o.position.set(CSX.x,0,CSX.z);o.rotation.y=CSX.r;o.scale.setScalar(CSX.s);
   o.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;const mt=m.material;
-   if(mt.name.startsWith('glass_')){mt.color.setHex(0x7fa6b5);mt.metalness=.5;mt.roughness=.08;mt.envMapIntensity=1.4;mt.userData.envT=1}else{mt.roughness=.7}
-   regM(0,mt)});sectors[0].g.add(o)},e=>console.error(e))}).catch(e=>console.error(e))}
+   if(mt.name.startsWith('glass_')){mt.color.setHex(0x7fa6b5);mt.metalness=.5;mt.roughness=.08;mt.envMapIntensity=1.4;mt.userData.envT=1}
+   else{mt.color.setHex(parseInt(mt.name.slice(2,8),16));mt.roughness=.72;mt.metalness=0}
+   regM(0,mt)});sectors[0].g.add(o)});
+ const wc=cv(128,128),wg=wc.getContext('2d');wg.fillStyle='#f6f3ec';wg.fillRect(0,0,128,128);wg.fillStyle='#e4ddcf';wg.fillRect(0,0,128,8);
+ const gr=wg.createLinearGradient(0,30,0,110);gr.addColorStop(0,'#9fb3bf');gr.addColorStop(1,'#5a7484');wg.fillStyle=gr;wg.fillRect(18,34,92,76);wg.fillStyle='#f6f3ec';wg.fillRect(62,34,4,76);
+ const wt=ctex(wc);wt.wrapS=wt.wrapT=THREE.RepeatWrapping;
+ ld('cs-nha.json',g=>{g.scene.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;const mt=m.material;
+   if(mt.name==='csroof'){mt.map=plan;mt.color.setHex(0xffffff);mt.roughness=.8}else{mt.map=wt;mt.color.setHex(0xffffff);mt.roughness=.6}
+   mt.metalness=0;mt.needsUpdate=true;regM(0,mt)});sectors[0].g.add(g.scene)});
+}
 fetch('toa-nha.json').then(r=>r.json()).then(buildAll).catch(e=>{console.error(e);loaded('toà nhà')});
 // ---- nền dựng khối: cỏ, sân lát nổi khối theo mặt bằng (nen.json), đường + mặt nước + cát ở lớp nền
 function tileTex(draw,rep){const c=cv(256,256),g=c.getContext('2d');draw(g);const t=ctex(c);t.repeat.set(rep,rep);return t}
