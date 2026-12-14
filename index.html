@@ -1111,19 +1111,20 @@ function deep(){const m=location.hash.match(/kham-pha=([a-z0-9-]+)/);if(m){const
 // ---- kéo xoay, nghiêng, phóng to
 const MIND=()=>Math.max(9.5,9.5*1.3*innerHeight/innerWidth);
 // (09/12) khoa goc nghieng co dinh theo anh anh Thang gui; zoom va xoay ngang van tu do. Mo khoa: them ?mo-khoa-view vao link
-const VLOCK=!location.search.includes('mo-khoa-view'),LOCK_POL=1.4;let pol=VLOCK?LOCK_POL:1.0,dist=innerWidth<innerHeight?Math.max(12.6,MIND()*.68):VLOCK?Math.max(12.6,MIND()*1.22):Math.max(12.5,MIND()*1.2),ptrs=new Map(),moved=0,pinch=0;const DMIN=1.1,ZREF=VLOCK?7.2:5;/* 11/12: mo khoa zoom, zoom gan thi tam nhin truot ra mep ban phia truoc *//* zoom in toi da nhu anh anh gui 09/12 *//* (09/12) chi zoom ra tu goc khoa */
+const VLOCK=!location.search.includes('mo-khoa-view'),LOCK_POL=1.4;let pol=VLOCK?LOCK_POL:1.0,dist=innerWidth<innerHeight?Math.max(12.6,MIND()*.68):VLOCK?Math.max(12.6,MIND()*1.22):Math.max(12.5,MIND()*1.2),ptrs=new Map(),moved=0,pinch=0;const DMIN=1.1,ZREF=1.2;/* 14/12: khoa zoom: gan nhat = ca khoi sa ban vua cham 2 mep man hinh */
+const ZMIN=()=>{const a=innerWidth/innerHeight,hf=Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*a;return Math.max(3,(R+.12)/Math.sin(Math.atan(hf))+.2)};/* 11/12: mo khoa zoom, zoom gan thi tam nhin truot ra mep ban phia truoc *//* zoom in toi da nhu anh anh gui 09/12 *//* (09/12) chi zoom ra tu goc khoa */
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
 let sw0=null;stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;sw0=ptrs.size===1?{x:e.clientX,y:e.clientY,t:performance.now()}:null;stage.classList.add('drag');target=null;
  if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
 stage.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
- if(ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);dist=THREE.MathUtils.clamp(dist*pinch/d,DMIN,26);pinch=d;return}
+ if(ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);dist=THREE.MathUtils.clamp(dist*pinch/d,ZMIN(),26);pinch=d;return}
  if(moved>4)setAuto(false);angVel=dx*.006;tableAng+=dx*.006;if(!planView&&!VLOCK)pol=THREE.MathUtils.clamp(pol-dy*.004,.3,1.45)});
 const up=e=>{ptrs.delete(e.pointerId);stage.classList.remove('drag');
  if(sel>=0&&!planView&&e.type==='pointerup'&&sw0){const dx=e.clientX-sw0.x,dy=e.clientY-sw0.y;if(Math.abs(dx)>70&&Math.abs(dx)>1.5*Math.abs(dy)&&performance.now()-sw0.t<700){sw0=null;stepW(dx<0?1:-1);return}}/* vuot ngang sang mui ke ben */
  if(moved<6&&e.type==='pointerup'){mv.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mv,cam);
  const h=ray.intersectObjects(sectors.map(s=>s.base))[0];if(h)select(h.object.userData.i,true);else if(step<3)select(-1)}};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
-stage.addEventListener('wheel',e=>{e.preventDefault();dist=THREE.MathUtils.clamp(dist*(1+e.deltaY*.001),DMIN,26)},{passive:false});
+stage.addEventListener('wheel',e=>{e.preventDefault();dist=THREE.MathUtils.clamp(dist*(1+e.deltaY*.001),ZMIN(),26)},{passive:false});
 // ---- hậu kỳ
 const comp=new EffectComposer(renderer,new THREE.WebGLRenderTarget(innerWidth*renderer.getPixelRatio(),innerHeight*renderer.getPixelRatio(),{type:THREE.HalfFloatType,samples:LOWQ?2:Math.min(8,renderer.capabilities.maxSamples||4)}));comp.addPass(new RenderPass(scene,cam));
 if(false){const sao=new SAOPass(scene,cam);Object.assign(sao.params,{saoBias:.5,saoIntensity:.012,saoScale:3,saoKernelRadius:28,saoMinResolution:0,saoBlur:true,saoBlurRadius:6,saoBlurStdDev:4,saoBlurDepthCutoff:.01});comp.addPass(sao)}
