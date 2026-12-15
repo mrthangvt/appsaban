@@ -33,16 +33,16 @@ button{font-family:inherit;color:inherit}
 .top>*{pointer-events:auto}
 .lft{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
 /* 14/12: menu tren giua theo anh mau: Sa ban tong | Masterplan | Thong tin du an */
-.tnav{position:fixed;left:50%;top:18px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:5px;border-radius:999px;background:var(--navy);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);box-shadow:0 0 0 1px rgba(90,150,255,.12),0 0 26px rgba(40,110,255,.22),0 10px 34px rgba(0,8,30,.45)}
-.tnav button{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border:0;border-radius:999px;background:none;font-size:17px;color:#dfe8f7;cursor:pointer;white-space:nowrap}
-.tnav button+button{position:relative}.tnav button+button::before{content:"";position:absolute;left:-2px;top:14px;bottom:14px;width:1px;background:var(--line)}
-.tnav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tnav{display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line)}
+.tnav button{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border:0;border-radius:999px;background:none;font-size:16px;color:#dfe8f7;cursor:pointer;white-space:nowrap}
+.tnav button+button{position:relative}.tnav button+button::before{content:"";position:absolute;left:-1px;top:12px;bottom:12px;width:1px;background:var(--line)}
+.tnav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tnav button[aria-pressed=true]{background:linear-gradient(180deg,#1d4fd0,#123596);color:#fff;font-weight:600;box-shadow:inset 0 0 0 1px #5f8dff,0 0 18px rgba(50,120,255,.55)}
 .tnav button[aria-pressed=true]::before,.tnav button[aria-pressed=true]+button::before{display:none}
 .tnav button[aria-pressed=true] svg{stroke:#7ee08a}
-body.exploring .tnav{display:none}.seg[hidden],.home[hidden],.cap[hidden],.lonb[hidden]{display:none!important}
-@media(max-width:1100px){.tnav button{padding:0 14px;font-size:15px}}
-@media(max-width:860px){.tnav{top:auto;bottom:84px}.tnav span{display:none}.tnav button{padding:0 14px}}
+.seg[hidden],.home[hidden],.cap[hidden],.lonb[hidden]{display:none!important}
+@media(max-width:1100px){.tnav button{padding:0 10px;font-size:15px}}
+@media(max-width:860px){.tnav span{display:none}.tnav button{padding:0 10px}}
 .logo{display:block;width:clamp(140px,12vw,190px);padding:9px 14px;border-radius:12px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.3);border:0;cursor:pointer}
 .logo img{display:block;width:100%;height:auto}
 .crumb{display:none;align-self:center;margin-left:clamp(20px,5vw,90px);font-size:16px;color:var(--muted);white-space:nowrap}
@@ -85,7 +85,7 @@ body.exploring .lft{flex-direction:row}
 .vw,.lang{display:flex;align-items:center;padding:3px;border-radius:999px;border:1px solid var(--line)}
 .vw button{min-height:42px;padding:0 16px;font-size:16px}
 .vw button[aria-pressed=true]{background:var(--green);color:#0b1a07;font-weight:600}
-.lang{background:var(--navy);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 0 0 1px rgba(90,150,255,.12),0 0 22px rgba(40,110,255,.2)}.lang button{min-height:42px;min-width:44px;padding:0 10px;font-size:16px;color:var(--muted);background:none;border:0;cursor:pointer}
+.lang button{min-height:42px;min-width:44px;padding:0 10px;font-size:16px;color:var(--muted);background:none;border:0;cursor:pointer}
 .lang button[aria-pressed=true]{color:#fff;font-weight:700}
 .lang span{width:1px;height:16px;background:var(--muted)}
 .bar button:focus-visible,.tag:focus-visible,.panel button:focus-visible,.exp button:focus-visible,.seg button:focus-visible{outline:2px solid #8fb0ff;outline-offset:2px}
@@ -192,13 +192,7 @@ body.exploring .bar,body.exploring .hintp,body.exploring .recenter,body.explorin
     <div class="phys" id="phys" hidden><i></i><span id="physT"></span></div>
     <div class="crumb" id="crumb"></div>
   </div>
-  <nav class="tnav" aria-label="Góc nhìn">
-    <button id="v3d" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span data-t="navAll">Sa bàn tổng</span></button>
-    <button id="vPlan" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h7V4M11 12v8M15 8h5"/></svg><span data-t="navPlan">Masterplan</span></button>
-    <button id="tInfo" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span data-t="navInfo">Thông tin dự án</span></button>
-  </nav>
   <div class="rgt">
-    <div class="lang" role="group" aria-label="Ngôn ngữ"><button id="lVi" aria-pressed="true">VI</button><span></span><button id="lEn" aria-pressed="false">EN</button></div>
     <div class="seg" role="group" aria-label="Màn hình lớn" hidden>
       <button class="lbl" id="scrOpen" data-t="bigscreen" title="Mở màn hình lớn ở cửa sổ mới">Màn hình lớn</button>
       <button id="mSync" aria-pressed="true" data-t="sync">Đồng bộ</button>
@@ -230,6 +224,12 @@ body.exploring .bar,body.exploring .hintp,body.exploring .recenter,body.explorin
   <button class="stp" data-s="1"><b>1</b><span data-t="s1">Xoay mô hình</span></button>
   <button class="stp" data-s="2"><b>2</b><span data-t="s2">Chọn dự án</span></button>
   <button class="stp" data-s="3"><b>3</b><span data-t="s3">Chi tiết dự án</span></button>
+  <span class="sep"></span>
+  <div class="tnav" role="group" aria-label="Góc nhìn">
+    <button id="v3d" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span data-t="navAll">Sa bàn tổng</span></button>
+    <button id="vPlan" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h7V4M11 12v8M15 8h5"/></svg><span data-t="navPlan">Masterplan</span></button>
+  </div>
+  <div class="lang" role="group" aria-label="Ngôn ngữ"><button id="lVi" aria-pressed="true">VI</button><span></span><button id="lEn" aria-pressed="false">EN</button></div>
 </nav>
 
 <aside class="panel" id="panel" hidden aria-live="polite">
@@ -1001,7 +1001,7 @@ function fillPanel(){if(sel<0)return;const i=sel,p=P[i],m=META[i];$('pImg').src=
  const a=$('pAdm');a.hidden=!ADMIN;if(ADMIN)a.textContent=`Quản trị · tỷ lệ ${p.sc} · góc múi ${p.a1-p.a0}° · tháp ${p.h.toFixed(2).replace('.',',')} m (đỉnh ${p.top.toFixed(2).replace('.',',')} m)`}
 function render(){const b=document.body;b.classList.toggle('exploring',exploring);
  document.querySelectorAll('.stp').forEach(e=>{const s=+e.dataset.s;e.classList.toggle('cur',s===step);e.classList.toggle('done',s<step);e.setAttribute('aria-current',s===step?'step':'false')});
- $('v3d').setAttribute('aria-pressed',!planView&&step!==3);$('vPlan').setAttribute('aria-pressed',planView&&step!==3);$('tInfo').setAttribute('aria-pressed',step===3);
+ $('v3d').setAttribute('aria-pressed',!planView);$('vPlan').setAttribute('aria-pressed',planView);
  const pOpen=step===3&&sel>=0&&!exploring;b.classList.toggle('pOpen',pOpen);if(pOpen)fillPanel();$('panel').hidden=!pOpen;
  $('phys').hidden=true;/* 11/12: bo dong ghi chu den mui theo yeu cau */$('physT').textContent=sel>=0?`${t('phys')} ${P[sel].n}`:'';
  $('layers').hidden=!planView||exploring;$('mSync').setAttribute('aria-pressed',mode==='sync');$('mPar').setAttribute('aria-pressed',mode==='par');
@@ -1014,7 +1014,7 @@ function render(){const b=document.body;b.classList.toggle('exploring',exploring
  bc()}
 const viewOffTarget=()=>step===3&&sel>=0&&!exploring&&innerWidth>860?($('panel').offsetWidth+24)/2:0;
 document.querySelectorAll('.stp').forEach(e=>e.onclick=()=>setStep(+e.dataset.s));
-$('home').onclick=goHome;$('tInfo').onclick=()=>{if(planView){planView=false}setStep(3)};$('logo').onclick=goHome;$('recenter').onclick=recenter;
+$('home').onclick=goHome;$('logo').onclick=goHome;$('recenter').onclick=recenter;
 $('v3d').onclick=()=>{planView=false;if(step===3)setStep(sel>=0?2:1);render()};$('vPlan').onclick=()=>{if(step===3)setStep(sel>=0?2:1);planView=true;faceTo(sel>=0?sel:0);LK=[0,0];render()};
 $('lVi').onclick=()=>{lang='vi';i18n();render()};$('lEn').onclick=()=>{lang='en';i18n();render()};
 $('pClose').onclick=()=>{step=2;render()};$('pPrev').onclick=()=>stepW(-1);$('pNext').onclick=()=>stepW(1);$('pGo').onclick=()=>{const u=LINK[META[sel].slug];if(u){if(mode==='par')bc();else window.open(u,'_blank','noopener')}else{const b=$('pGo');b.classList.add('wait');b.firstChild.textContent=t('noLink');setTimeout(()=>{b.classList.remove('wait');b.firstChild.textContent=t('explore')},2200)}};
